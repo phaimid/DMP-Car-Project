@@ -1,3 +1,6 @@
+This project will be a vehicle controlled using 2 separate Arduino UNO boards and several sensors for inputs.
+It is a very simple non-practical project.
+
 --- Control Board -> Arduino Uno
 
 - Potentiometer for setting speed
