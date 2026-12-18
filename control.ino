@@ -2,9 +2,7 @@
 const int POTENTIOMETER_PIN = A8;
 const int X_AXIS_PIN  = A0;
 const int Y_AXIS_PIN  = A1;
-const int JOY_BTN_PIN = 21; // currently no functionality
 const int BUZZER_PIN = 8; 
-const int MAX_SPEED = 0; // to be changed
 
 // Important values
 int potential = 0;
@@ -20,7 +18,6 @@ void setup() {
   pinMode(POTENTIOMETER_PIN, INPUT);
   pinMode(X_AXIS_PIN, INPUT);
   pinMode(Y_AXIS_PIN, INPUT);
-  pinMode(JOY_BTN_PIN, INPUT_PULLUP); // currently no functionality
   pinMode(BUZZER_PIN, OUTPUT);
 }
 
@@ -29,26 +26,34 @@ void loop() {
   // get potentiometer inputs
   potential = analogRead(POTENTIOMETER_PIN);
 
-  // map potential value
-  speed = potential * MAX_SPEED / 1023;
+  // from 0-1023 range to 0-255 range
+  speed = potential /4;
 
   // get direction from joystick
   x = analogRead(X_AXIS_PIN);
   y = analogRead(Y_AXIS_PIN);
-  pressed = (digitalRead(JOY_BTN_PIN) == LOW); // currently no functionality
 
+
+  x/=4;
+  y/=4;
   // Send necessary data
-  Serial1.print("p");
-  Serial1.print(potential);
-  Serial1.print("d");
-  Serial1.print("x");
-  Serial1.print(x);
-  Serial1.print("y");
-  Serial1.println(y);
+  Serial1.write("s");
+  Serial1.write((uint8_t)speed);
+  Serial1.write("x");
+  Serial1.write((uint8_t)x);
+  Serial1.write("y");
+  Serial1.write((uint8_t)y);
+
+  delay(50);
 }
 
 void serialEvent1() {
   // Message was sent; it means collision was detected
-  tone(BUZZER_PIN, 262, 1000); // Play note for one second - handshake 
-  Serial.println("Collision detected");
+  if (Serial1.available()) {
+    while (Serial1.available())
+      char useless = Serial1.read(); // Empties the buffer
+
+    tone(BUZZER_PIN, 262, 1000); // Play note for one second - handshake 
+    Serial.println("Collision detected");
+  }
 }
